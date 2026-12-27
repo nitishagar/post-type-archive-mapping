@@ -4,7 +4,7 @@ Tags: map pages, archives, post type block, adopt-me, category grid
 Requires at least: 6.5
 Requires PHP: 7.2
 Tested up to: 7.2
-Stable tag: 5.7.6
+Stable tag: 5.8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://github.com/MediaRon/post-type-archive-mapping
@@ -113,6 +113,14 @@ Yes, just post in the support forums here and I'll do my best to address your is
 5. Term archive option.
 
 == Changelog ==
+
+= 5.8.0 =
+* Bug fix: The mapped 404 page now works with plugins and content that rely on the main query. (By nitishagar)
+* Bug fix: Deleting a term now frees the page it was mapped to.
+* Bug fix: Custom Posts titles keep the chosen heading and link when the block's styles are turned off.
+* Bug fix: Mapped archives keep their page number when another query runs first. (Reported by oxyc)
+* Bug fix: Updated the WPML language lookup. (By oxyc)
+* Bug fix: Settings > Reading only saves real pages.
 
 = 5.7.6 =
 * Bug fix: Removing or changing a term's archive mapping now frees the old page so it can be mapped again. (By nitishagar)
@@ -387,5 +395,5 @@ Yes, just post in the support forums here and I'll do my best to address your is
 
 == Upgrade Notice ==
 
-= 5.7.6 =
-Fixes pages staying blocked after a term's archive mapping is removed or changed.
+= 5.8.0 =
+Fixes for mapped 404 pages, deleted terms and Custom Posts titles.
