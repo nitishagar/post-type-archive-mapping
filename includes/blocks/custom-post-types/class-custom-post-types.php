@@ -297,14 +297,12 @@ class Custom_Post_Types {
 				$display_post_anchor_link = isset( $attributes['displayTitleLink'] ) ? $attributes['displayTitleLink'] : true;
 
 				if ( $attributes['displayTitle'] ) {
+					$allowed_tags = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' );
+					$heading_tag  = 'h2';
+					if ( in_array( strtolower( $attributes['titleHeadingTag'] ), $allowed_tags, true ) ) {
+						$heading_tag = $attributes['titleHeadingTag'];
+					}
 					if ( ! $attributes['removeStyles'] ) {
-						$allowed_tags = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' );
-						$heading_tag  = 'h2';
-						if ( ! in_array( strtolower( $attributes['titleHeadingTag'] ), $allowed_tags, true ) ) {
-							$heading_tag = 'h2';
-						} else {
-							$heading_tag = $attributes['titleHeadingTag'];
-						}
 						if ( $post_type_object->public && $display_post_anchor_link ) {
 							$list_items_markup .= sprintf(
 								'<%5$s class="ptam-block-post-grid-title" %3$s><a href="%1$s" rel="bookmark" style="%4$s">%2$s</a></%5$s>',
@@ -334,16 +332,18 @@ class Custom_Post_Types {
 								$heading_tag
 							);
 						}
-					} elseif ( $post_type_object->publicly_queryable && $display_post_anchor_link ) {
+					} elseif ( $post_type_object->public && $display_post_anchor_link ) {
 							$list_items_markup .= sprintf(
-								'<h2 class="ptam-block-post-grid-title"><a href="%1$s" rel="bookmark">%2$s</a></h2>',
+								'<%3$s class="ptam-block-post-grid-title"><a href="%1$s" rel="bookmark">%2$s</a></%3$s>',
 								esc_url( get_permalink( $post_id ) ),
-								esc_html( $title )
+								esc_html( $title ),
+								$heading_tag
 							);
 					} else {
 						$list_items_markup .= sprintf(
-							'<h2 class="ptam-block-post-grid-title">%1$s</h2>',
-							esc_html( $title )
+							'<%2$s class="ptam-block-post-grid-title">%1$s</%2$s>',
+							esc_html( $title ),
+							$heading_tag
 						);
 					}
 				}
