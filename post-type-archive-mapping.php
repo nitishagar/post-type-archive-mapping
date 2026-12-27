@@ -252,8 +252,8 @@ class PostTypeArchiveMapping {
 			return;
 		}
 
-		// trigger this the first time to get the current page.
-		if ( is_null( $this->paged ) ) {
+		// Remember the current page number. Other queries can run before the main one, so skip those.
+		if ( $query->is_main_query() ) {
 			$this->paged = get_query_var( 'paged' );
 		}
 		if ( is_array( $post_types ) && ! empty( $post_types ) ) {

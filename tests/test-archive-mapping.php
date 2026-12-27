@@ -312,6 +312,22 @@ class Test_Archive_Mapping extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A query that runs before the main one doesn't lose the page number.
+	 */
+	public function test_mapped_archive_keeps_its_page_number_after_an_early_query() {
+		$this->map_term( $this->term, $this->page_a );
+		add_action(
+			'parse_request',
+			function () {
+				new WP_Query( array( 'post_type' => 'wp_global_styles' ) );
+			}
+		);
+
+		$this->go_to( add_query_arg( 'paged', 2, get_term_link( $this->term ) ) );
+		$this->assertSame( 2, (int) get_query_var( 'paged' ) );
+	}
+
+	/**
 	 * Archives without a mapping are left alone.
 	 */
 	public function test_unmapped_archives_are_left_alone() {
