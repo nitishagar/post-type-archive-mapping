@@ -341,10 +341,16 @@ class PostTypeArchiveMapping {
 		if ( ! is_array( $args ) ) {
 			return $args;
 		}
-		global $wpdb;
-		$query = "delete from {$wpdb->postmeta} where meta_key = '_post_type_mapped'";
-		$wpdb->query( $query ); // phpcs:ignore
+		delete_metadata( 'post', 0, '_post_type_mapped', '', true );
 		foreach ( $args as $post_type => $page_id ) {
+			if ( 'default' === $page_id ) {
+				continue;
+			}
+			$page_id = absint( $page_id );
+			if ( ! $page_id || 'page' !== get_post_type( $page_id ) ) {
+				unset( $args[ $post_type ] );
+				continue;
+			}
 			$maybe_mapped = get_post_meta( $page_id, '_term_mapped', true );
 			if ( $maybe_mapped ) {
 				update_option(
@@ -357,6 +363,7 @@ class PostTypeArchiveMapping {
 				);
 				unset( $args[ $post_type ] );
 			} else {
+				$args[ $post_type ] = $page_id;
 				update_post_meta( $page_id, '_post_type_mapped', $post_type );
 			}
 		}

@@ -257,6 +257,34 @@ class Test_Archive_Mapping extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Settings > Reading keeps "Default" and real pages, and drops anything else.
+	 */
+	public function test_reading_settings_only_keep_real_pages() {
+		$saved = $this->plugin->post_type_save(
+			array(
+				'book'  => (string) $this->page_a,
+				'movie' => 'default',
+				'song'  => 'abc',
+				'game'  => '99999',
+			)
+		);
+
+		$this->assertSame(
+			array(
+				'book'  => $this->page_a,
+				'movie' => 'default',
+			),
+			$saved
+		);
+		$this->assertSame( 'book', get_post_meta( $this->page_a, '_post_type_mapped', true ) );
+		$this->assertFalse( get_option( 'ptam_error_message' ) );
+
+		// Going back to Default frees the page.
+		$this->plugin->post_type_save( array( 'book' => 'default' ) );
+		$this->assertSame( '', get_post_meta( $this->page_a, '_post_type_mapped', true ) );
+	}
+
+	/**
 	 * Archives without a mapping are left alone.
 	 */
 	public function test_unmapped_archives_are_left_alone() {
