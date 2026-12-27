@@ -179,16 +179,14 @@ class PostTypeArchiveMapping {
 	public function maybe_force_404_template( $template ) {
 		if ( is_404() ) {
 			$page_id_404 = absint( get_option( 'post-type-archive-mapping-404', 0 ) );
-			if ( $page_id_404 > 0 ) {
-				$args = array(
-					'post_type'      => 'page',
-					'page_id'        => $page_id_404,
-					'post_status'    => 'publish',
-					'posts_per_page' => 1,
-				);
-				/* I wise woman once told me to never use query_posts. Like NEVER. I had no choice here. */
-				query_posts( // phpcs:ignore
-					$args
+			if ( $page_id_404 && 'publish' === get_post_status( $page_id_404 ) ) {
+				global $wp_query;
+				// Load the page into the main query. The 404 status has already been sent.
+				$wp_query->query(
+					array(
+						'post_type' => 'page',
+						'page_id'   => $page_id_404,
+					)
 				);
 				return get_page_template();
 			}
