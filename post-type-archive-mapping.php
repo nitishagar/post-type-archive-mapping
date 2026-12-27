@@ -383,6 +383,7 @@ class PostTypeArchiveMapping {
 			add_action( "{$taxonomy->name}_edit_form", array( $this, 'map_term_interface' ) );
 		}
 		add_action( 'edit_term', array( $this, 'save_mapped_term' ) );
+		$this->clean_up_stale_term_mappings();
 
 		// Register post type mapping settings.
 		register_setting(
@@ -576,6 +577,34 @@ class PostTypeArchiveMapping {
 		} else {
 			delete_post_meta( $page_id, '_term_mapped' );
 		}
+	}
+
+	/**
+	 * Free pages left blocked by versions before 5.7.6. Runs once.
+	 */
+	public function clean_up_stale_term_mappings() {
+		if ( get_option( 'ptam_stale_terms_cleaned' ) ) {
+			return;
+		}
+
+		$page_ids = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => array_values( get_post_stati() ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_key'       => '_term_mapped',
+			)
+		);
+
+		foreach ( $page_ids as $page_id ) {
+			$term_id = absint( get_post_meta( $page_id, '_term_mapped', true ) );
+			if ( absint( get_term_meta( $term_id, '_term_archive_mapping', true ) ) !== $page_id ) {
+				$this->release_mapped_page( $page_id );
+			}
+		}
+
+		update_option( 'ptam_stale_terms_cleaned', 1 );
 	}
 
 	/**

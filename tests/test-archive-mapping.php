@@ -156,6 +156,24 @@ class Test_Archive_Mapping extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The one-time cleanup frees blocked pages and leaves real mappings alone.
+	 */
+	public function test_cleanup_frees_only_stale_pages() {
+		delete_option( 'ptam_stale_terms_cleaned' );
+		update_post_meta( $this->page_a, '_term_mapped', $this->term );
+		$this->map_term( $this->term, $this->page_b );
+
+		$this->plugin->clean_up_stale_term_mappings();
+		$this->assert_page_belongs_to( 0, $this->page_a );
+		$this->assert_page_belongs_to( $this->term, $this->page_b );
+
+		// It only runs once.
+		update_post_meta( $this->page_a, '_term_mapped', $this->term );
+		$this->plugin->clean_up_stale_term_mappings();
+		$this->assert_page_belongs_to( $this->term, $this->page_a );
+	}
+
+	/**
 	 * Values that aren't a page are ignored.
 	 *
 	 * @dataProvider data_invalid_pages
