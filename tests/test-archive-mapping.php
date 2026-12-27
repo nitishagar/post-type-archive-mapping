@@ -285,6 +285,33 @@ class Test_Archive_Mapping extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A missing URL shows the mapped 404 page through the main query.
+	 */
+	public function test_mapped_404_page_is_shown_in_the_main_query() {
+		update_option( 'post-type-archive-mapping-404', $this->page_a );
+		$this->go_to( home_url( '/?p=99999' ) );
+		$this->assertTrue( is_404() );
+
+		$this->plugin->maybe_force_404_template( '404.php' );
+		wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions
+		$this->assertTrue( is_page( $this->page_a ) );
+		$this->assertSame( $GLOBALS['wp_the_query'], $GLOBALS['wp_query'] );
+	}
+
+	/**
+	 * The theme's own 404 shows when no page is mapped, or the page isn't published.
+	 */
+	public function test_theme_404_is_used_without_a_published_page() {
+		$this->go_to( home_url( '/?p=99999' ) );
+		$this->assertSame( '404.php', $this->plugin->maybe_force_404_template( '404.php' ) );
+
+		wp_trash_post( $this->page_a );
+		update_option( 'post-type-archive-mapping-404', $this->page_a );
+		$this->assertSame( '404.php', $this->plugin->maybe_force_404_template( '404.php' ) );
+		$this->assertTrue( is_404() );
+	}
+
+	/**
 	 * Archives without a mapping are left alone.
 	 */
 	public function test_unmapped_archives_are_left_alone() {
