@@ -312,6 +312,16 @@ class Test_Archive_Mapping extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Deleting a term frees its page.
+	 */
+	public function test_deleting_a_term_frees_the_page() {
+		$this->map_term( $this->term, $this->page_a );
+		wp_delete_term( $this->term, 'category' );
+
+		$this->assert_page_belongs_to( 0, $this->page_a );
+	}
+
+	/**
 	 * Archives without a mapping are left alone.
 	 */
 	public function test_unmapped_archives_are_left_alone() {
